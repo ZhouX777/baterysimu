@@ -1,0 +1,5 @@
+# Negative Electrode Collector Material
+Material_ID	cu_collector
+Material_Name	Copper Foil
+Category	collector
+Conductivity	5.96e7	S/m	Electrical conductivity

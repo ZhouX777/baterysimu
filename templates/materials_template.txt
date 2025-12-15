@@ -1,0 +1,14 @@
+# Materials Template
+# Category	Material_ID	Material_Name	Description
+
+[cathode]
+pos_001	LiFePO4_Standard	磷酸铁锂标准材料	标准磷酸铁锂正极材料
+
+[anode]
+neg_001	Graphite_Standard	石墨标准材料	标准石墨负极材料
+
+[electrolyte]
+elec_001	LiPF6_EC_DMC	六氟磷酸锂电解液	1M LiPF6 in EC:DMC (1:1)
+
+[separator]
+sep_001	PE_Standard	聚乙烯隔膜	标准聚乙烯隔膜材料

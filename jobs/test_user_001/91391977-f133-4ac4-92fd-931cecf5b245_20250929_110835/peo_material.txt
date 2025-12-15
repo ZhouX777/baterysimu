@@ -1,0 +1,4 @@
+# Electrolyte Material
+Material_ID	elec_001
+Material_Name	LiPF6_EC_DMC
+Category	electrolyte

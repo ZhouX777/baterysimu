@@ -1,0 +1,23 @@
+{
+  "597b14691b10f368b433b6620e564982": {
+    "user_id": "597b14691b10f368b433b6620e564982",
+    "username": "admin",
+    "email": "admin@battery-design.com",
+    "password_hash": "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9",
+    "created_at": "2025-09-27T12:50:25.269546"
+  },
+  "13987816cc2a9183805ec3e4bb261135": {
+    "user_id": "13987816cc2a9183805ec3e4bb261135",
+    "username": "luk",
+    "email": "3066283397@qq.com",
+    "password_hash": "bf881104e7a8833b8557c8c3ffca8d1a9778a18ad4f8b3239d8543c2af422d68",
+    "created_at": "2025-09-27T12:51:58.420920"
+  },
+  "8b078796ba63197e8fcd015042aeeb37": {
+    "user_id": "8b078796ba63197e8fcd015042aeeb37",
+    "username": "admin123",
+    "email": "robertzx12304@2925.com",
+    "password_hash": "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9",
+    "created_at": "2025-12-08T17:27:09.750632"
+  }
+}

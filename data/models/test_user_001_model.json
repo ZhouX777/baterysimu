@@ -1,0 +1,182 @@
+{
+  "user_id": "test_user_001",
+  "model_id": "7e82721a-ff09-4855-9a75-31e4de5a99bc",
+  "created_at": "2025-09-29T11:08:09.559245",
+  "updated_at": "2025-09-29T11:08:35.239671",
+  "design": {
+    "Cell Width": {
+      "value": "0.15",
+      "unit": "m",
+      "source": "user_input"
+    },
+    "Cell Height": {
+      "value": "0.12",
+      "unit": "m",
+      "source": "user_input"
+    },
+    "Cell Thickness": {
+      "value": "0.005",
+      "unit": "m",
+      "source": "template"
+    },
+    "Cell Nominal Capacity": {
+      "value": "10",
+      "unit": "Ah",
+      "source": "template"
+    },
+    "Negative Electrode Collector Thickness": {
+      "value": "10e-6",
+      "unit": "m",
+      "source": "template"
+    },
+    "Positive Electrode Collector Thickness": {
+      "value": "15e-6",
+      "unit": "m",
+      "source": "template"
+    },
+    "Negative Electrode Coating Thickness": {
+      "value": "50e-6",
+      "unit": "m",
+      "source": "template"
+    },
+    "Positive Electrode Coating Thickness": {
+      "value": "60e-6",
+      "unit": "m",
+      "source": "template"
+    },
+    "Separator Thickness": {
+      "value": "25e-6",
+      "unit": "m",
+      "source": "template"
+    },
+    "Negative Electrode Porosity": {
+      "value": "0.3",
+      "unit": "-",
+      "source": "template"
+    },
+    "Positive Electrode Porosity": {
+      "value": "0.35",
+      "unit": "-",
+      "source": "template"
+    },
+    "Separator Porosity": {
+      "value": "0.4",
+      "unit": "-",
+      "source": "template"
+    },
+    "Electrolyte Conductivity": {
+      "value": "1.0",
+      "unit": "S/m",
+      "source": "template"
+    },
+    "Initial Temperature": {
+      "value": "25",
+      "unit": "°C",
+      "source": "template"
+    },
+    "Ambient Temperature": {
+      "value": "25",
+      "unit": "°C",
+      "source": "template"
+    },
+    "Heat Transfer Coefficient": {
+      "value": "10",
+      "unit": "W/(m²·K)",
+      "source": "template"
+    }
+  },
+  "materials": {
+    "cathode": {
+      "id": "pos_002",
+      "name": "LiFePO4_HighPower",
+      "source": "user_selection"
+    },
+    "anode": {
+      "id": "neg_002",
+      "name": "Graphite_HighCapacity",
+      "source": "user_selection"
+    },
+    "electrolyte": {
+      "id": "elec_001",
+      "name": "LiPF6_EC_DMC",
+      "source": "template"
+    },
+    "separator": {
+      "id": "sep_001",
+      "name": "PE_Standard",
+      "source": "template"
+    }
+  },
+  "profile": [
+    [
+      0,
+      50
+    ],
+    [
+      10,
+      50
+    ],
+    [
+      20,
+      0
+    ],
+    [
+      30,
+      -50
+    ],
+    [
+      40,
+      -50
+    ],
+    [
+      50,
+      0
+    ]
+  ],
+  "profileinfo": {
+    "filename": "test_profile.xlsx",
+    "total_points": 6,
+    "duration": 50,
+    "max_current": 50,
+    "min_current": -50
+  },
+  "conditions": {
+    "Initial SOC": {
+      "value": "60",
+      "source": "user_input"
+    },
+    "Initial Temperature": {
+      "value": "30",
+      "source": "user_input"
+    },
+    "Upper Voltage Limit": {
+      "value": "4.1",
+      "source": "user_input"
+    },
+    "Lower Voltage Limit": {
+      "value": "3.0",
+      "source": "user_input"
+    },
+    "Current Rate": {
+      "value": "1C",
+      "source": "template"
+    },
+    "Simulation Time": {
+      "value": "3600",
+      "source": "template"
+    },
+    "Time Step": {
+      "value": "1",
+      "source": "template"
+    },
+    "Convergence Tolerance": {
+      "value": "1e-6",
+      "source": "template"
+    },
+    "Max Iterations": {
+      "value": "100",
+      "source": "template"
+    }
+  },
+  "jobs": []
+}

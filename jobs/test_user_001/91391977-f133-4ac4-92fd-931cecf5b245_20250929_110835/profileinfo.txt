@@ -1,0 +1,6 @@
+# Profile Information
+filename	test_profile.xlsx
+total_points	6
+duration	50
+max_current	50
+min_current	-50

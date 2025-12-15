@@ -1,0 +1,1175 @@
+{% extends "base.html" %}
+
+{% block title %}计算工况设置{% endblock %}
+
+{% block extra_css %}
+<style>
+.conditions-container {
+    padding: 20px;
+    background: #f8f9fa;
+    min-height: 100vh;
+}
+
+.main-content {
+    display: flex;
+    gap: 20px;
+    height: calc(100vh - 140px);
+}
+
+
+
+.center-panel {
+    flex: 1;
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+}
+
+.import-section {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 2px dashed #dee2e6;
+}
+
+.chart-container {
+    flex: 1;
+    min-height: 400px;
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    margin-top: 20px;
+}
+
+.chart-controls {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 15px;
+    align-items: center;
+}
+
+.chart-controls label {
+    font-weight: 600;
+    margin-right: 5px;
+}
+
+.chart-controls input, .chart-controls select {
+    padding: 5px 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.data-info {
+    background: #e3f2fd;
+    border-radius: 6px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.data-info h6 {
+    margin: 0 0 10px 0;
+    color: #1976d2;
+}
+
+.data-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+}
+
+.stat-item {
+    text-align: center;
+    padding: 8px;
+    background: white;
+    border-radius: 4px;
+}
+
+.stat-value {
+    font-size: 1.2em;
+    font-weight: bold;
+    color: #1976d2;
+}
+
+.stat-label {
+    font-size: 0.9em;
+    color: #666;
+}
+
+.data-table-panel {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.conditions-data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.conditions-data-table thead th {
+    background: #5a67d8;
+    color: white;
+    padding: 12px 8px;
+    text-align: center;
+    font-weight: 600;
+    border: none;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.conditions-data-table tbody td {
+    padding: 8px;
+    text-align: center;
+    border-bottom: 1px solid #e2e8f0;
+    background: white;
+}
+
+.conditions-data-table tbody tr:nth-child(even) td {
+    background: #f7fafc;
+}
+
+.conditions-data-table tbody tr:hover td {
+    background: #e6f3ff;
+}
+
+.table-scroll-container {
+    flex: 1;
+    overflow-y: auto;
+    border: 1px solid #e2e8f0;
+    border-top: none;
+    max-height: 500px;
+    min-height: 300px;
+}
+
+/* 自定义滚动条样式 */
+.table-scroll-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+.table-scroll-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+.table-scroll-container::-webkit-scrollbar-thumb {
+    background: #5a67d8;
+    border-radius: 4px;
+}
+
+.table-scroll-container::-webkit-scrollbar-thumb:hover {
+    background: #4c51bf;
+}
+
+.chart-panel {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+}
+
+.chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.chart-title {
+    margin: 0;
+    color: #2d3748;
+    font-weight: 600;
+}
+
+.chart-legend {
+    display: flex;
+    align-items: center;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    font-size: 12px;
+    color: #4a5568;
+}
+
+.legend-color {
+    width: 12px;
+    height: 3px;
+    margin-right: 6px;
+    border-radius: 2px;
+}
+
+.chart-content {
+    flex: 1;
+    position: relative;
+    min-height: 400px;
+}
+
+.right-panel {
+    width: 300px;
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.action-buttons {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.action-btn {
+    padding: 8px 20px;
+    background: #6c7ae0;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.action-btn:hover {
+    background: #5a6fd8;
+}
+
+.data-table-container {
+    flex: 1;
+    overflow: auto;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    margin-bottom: 20px;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.data-table th {
+    background: #6c7ae0;
+    color: white;
+    padding: 12px;
+    text-align: center;
+    font-weight: 500;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.data-table td {
+    padding: 10px 12px;
+    text-align: center;
+    border-bottom: 1px solid #eee;
+}
+
+.data-table tbody tr:nth-child(even) {
+    background: #f8f9fa;
+}
+
+.data-table tbody tr:hover {
+    background: #e3f2fd;
+}
+
+.chart-container {
+    height: 300px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 10px;
+    background: white;
+}
+
+.conditions-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    font-weight: 500;
+    margin-bottom: 5px;
+    color: #333;
+}
+
+.form-group input {
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #6c7ae0;
+    box-shadow: 0 0 0 2px rgba(108, 122, 224, 0.2);
+}
+
+.form-group .unit {
+    font-size: 12px;
+    color: #666;
+    margin-left: 5px;
+}
+
+.calculate-btn {
+    width: 100%;
+    padding: 12px;
+    background: #28a745;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.calculate-btn:hover {
+    background: #218838;
+}
+
+.calculate-btn:disabled {
+    background: #6c757d;
+    cursor: not-allowed;
+}
+
+.status-info {
+    padding: 10px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+    font-size: 14px;
+}
+
+.status-info.success {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.status-info.error {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.status-info.warning {
+    background: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeaa7;
+}
+
+.chart-controls {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+    align-items: center;
+}
+
+.chart-controls select {
+    padding: 5px 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 12px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="conditions-container">
+    <div class="main-content">
+        <!-- 数据导入和图表 -->
+        <div class="center-panel">
+            <h2 class="mb-4"><i class="fas fa-cogs me-2"></i>计算工况设置</h2>
+
+            <!-- 导入区域 -->
+            <div class="import-section">
+                <h6><i class="fas fa-upload me-2"></i>导入计算工况文件</h6>
+                <p class="text-muted mb-3">支持.xls和.xlsx格式，文件应包含"时间[s]"和"放电电流[A]"两列</p>
+
+                <div class="d-flex gap-3 align-items-center">
+                    <input type="file" id="conditionsFile" accept=".xlsx,.xls" class="form-control" style="max-width: 300px;">
+                    <button class="btn btn-primary" onclick="importConditionsFile()">
+                        <i class="fas fa-upload me-1"></i>导入
+                    </button>
+                    <button class="btn btn-secondary" onclick="downloadTemplate()">
+                        <i class="fas fa-download me-1"></i>下载模板
+                    </button>
+                    <button class="btn btn-danger" onclick="clearData()" id="clearBtn" style="display: none;">
+                        <i class="fas fa-trash me-1"></i>清除数据
+                    </button>
+                </div>
+            </div>
+
+            <!-- 数据信息 -->
+            <div id="dataInfo" class="data-info" style="display: none;">
+                <h6><i class="fas fa-info-circle me-2"></i>数据信息</h6>
+                <div class="data-stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="dataPoints">0</div>
+                        <div class="stat-label">数据点数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="timeRange">-</div>
+                        <div class="stat-label">时间范围 (s)</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="currentRange">-</div>
+                        <div class="stat-label">电流范围 (A)</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="profileJobId">-</div>
+                        <div class="stat-label">任务ID</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 主要内容区域 - 左右布局 -->
+            <div class="row" style="height: calc(100vh - 200px);">
+                <!-- 左侧数据表格 -->
+                <div class="col-md-4">
+                    <div class="data-table-panel">
+                        <table class="conditions-data-table">
+                            <thead>
+                                <tr>
+                                    <th>时间[s]</th>
+                                    <th>电流[A]</th>
+                                </tr>
+                            </thead>
+                        </table>
+                        <div class="table-scroll-container">
+                            <table class="conditions-data-table">
+                                <tbody id="conditionsDataBody">
+                                    <!-- 默认显示示例数据 -->
+                                    <tr><td>0</td><td>50</td></tr>
+                                    <tr><td>10</td><td>50</td></tr>
+                                    <tr><td>20</td><td>50</td></tr>
+                                    <tr><td>30</td><td>0</td></tr>
+                                    <tr><td>40</td><td>0</td></tr>
+                                    <tr><td>50</td><td>0</td></tr>
+                                    <tr><td>...</td><td>...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右侧图表和控制 -->
+                <div class="col-md-8">
+                    <div class="chart-panel">
+                        <div class="chart-header">
+                            <h6 class="chart-title">计算工况展示</h6>
+                            <div class="chart-legend">
+                                <span class="legend-item">
+                                    <span class="legend-color" style="background: #6c7ae0;"></span>
+                                    电流曲线
+                                </span>
+                            </div>
+                        </div>
+                        <div class="chart-content">
+                            <canvas id="conditionsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧条件设置 -->
+        <div class="right-panel">
+            <h5 style="margin-bottom: 20px; color: #333;">计算条件设置</h5>
+            
+            <div class="conditions-form">
+                <div class="form-group">
+                    <label>初始SOC <span class="text-muted">(0-1)</span></label>
+                    <input type="number" id="initialSOC" class="form-control"
+                           min="0" max="1" step="0.01" placeholder="0.5"
+                           onchange="validateInitialCondition('initialSOC', this.value)"
+                           onblur="validateInitialCondition('initialSOC', this.value)">
+                    <div class="invalid-feedback" id="initialSOC-error" style="display: none;"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>初始温度 <span class="text-muted">(-25℃ - 50℃)</span></label>
+                    <input type="number" id="initialTemp" class="form-control"
+                           min="-25" max="50" step="0.1" placeholder="25"
+                           onchange="validateInitialCondition('initialTemp', this.value)"
+                           onblur="validateInitialCondition('initialTemp', this.value)">
+                    <div class="invalid-feedback" id="initialTemp-error" style="display: none;"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>上限电压 <span class="text-muted">(2V - 5V)</span></label>
+                    <input type="number" id="upperVoltage" class="form-control"
+                           min="2" max="5" step="0.01" placeholder="4.2"
+                           onchange="validateVoltageRange()"
+                           onblur="validateVoltageRange()">
+                    <div class="invalid-feedback" id="upperVoltage-error" style="display: none;"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>下限电压 <span class="text-muted">(2V - 5V)</span></label>
+                    <input type="number" id="lowerVoltage" class="form-control"
+                           min="2" max="5" step="0.01" placeholder="2.8"
+                           onchange="validateVoltageRange()"
+                           onblur="validateVoltageRange()">
+                    <div class="invalid-feedback" id="lowerVoltage-error" style="display: none;"></div>
+                </div>
+            </div>
+
+            <div class="calculation-actions" style="margin-top: 25px; padding-top: 20px; border-top: 1px solid #e2e8f0;">
+                <button class="btn btn-success" id="calculateBtn" onclick="startCalculationWithValidation()">
+                    <i class="fas fa-calculator me-2"></i>开始计算
+                </button>
+                <div class="calculation-status ms-3" id="calculationStatus" style="display: inline-block; font-size: 14px; color: #6b7280;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 文件上传模态框 -->
+<div class="modal fade" id="importModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">导入计算工况Excel文件</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="file" class="form-control" accept=".xlsx,.xls" id="conditionsFileInput">
+                <div class="mt-3">
+                    <small class="text-muted">
+                        支持的格式：Excel (.xlsx, .xls)<br>
+                        文件应包含"时间[s]"和"电流[A]"两列数据
+                    </small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" onclick="processConditionsImport()">导入</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/conditions_validation.js') }}"></script>
+<script>
+let conditionsChart = null;
+let conditionsData = [];
+let currentProfileJobId = null;
+
+// 将conditionsData暴露到全局作用域，供验证函数使用
+window.conditionsData = conditionsData;
+
+// 辅助函数：更新conditionsData并同步到全局作用域
+function updateConditionsData(newData) {
+    conditionsData = newData;
+    window.conditionsData = conditionsData;
+}
+
+// 初始化图表
+document.addEventListener('DOMContentLoaded', function() {
+    initializeChart();
+    loadExistingData();
+});
+
+function initializeChart() {
+    const ctx = document.getElementById('conditionsChart').getContext('2d');
+    conditionsChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: [],
+            datasets: [{
+                label: '电流曲线',
+                data: [],
+                borderColor: '#6c7ae0',
+                backgroundColor: 'rgba(108, 122, 224, 0.1)',
+                borderWidth: 2,
+                fill: false,
+                tension: 0.1,
+                pointRadius: 2,
+                pointHoverRadius: 5,
+                pointBackgroundColor: '#6c7ae0',
+                pointBorderColor: '#ffffff',
+                pointBorderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                intersect: false,
+                mode: 'index'
+            },
+            scales: {
+                x: {
+                    title: {
+                        display: true,
+                        text: '时间(s)',
+                        font: {
+                            size: 12,
+                            weight: 'bold'
+                        }
+                    },
+                    grid: {
+                        display: true,
+                        color: 'rgba(0,0,0,0.1)',
+                        lineWidth: 1
+                    },
+                    ticks: {
+                        font: {
+                            size: 11
+                        }
+                    }
+                },
+                y: {
+                    title: {
+                        display: true,
+                        text: '电流(A)',
+                        font: {
+                            size: 12,
+                            weight: 'bold'
+                        }
+                    },
+                    grid: {
+                        display: true,
+                        color: 'rgba(0,0,0,0.1)',
+                        lineWidth: 1
+                    },
+                    ticks: {
+                        font: {
+                            size: 11
+                        }
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false  // 隐藏图例，因为右上角已有标识
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(0,0,0,0.8)',
+                    titleColor: 'white',
+                    bodyColor: 'white',
+                    borderColor: '#6c7ae0',
+                    borderWidth: 1,
+                    callbacks: {
+                        title: function(context) {
+                            return '时间: ' + context[0].label + 's';
+                        },
+                        label: function(context) {
+                            return '电流: ' + context.parsed.y + 'A';
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+function loadExistingData() {
+    // 从服务器加载现有数据
+    fetch('/conditions/get_chart_data')
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            const newData = data.chart_data.time.map((time, index) => ({
+                time: time,
+                current: data.chart_data.current[index]
+            }));
+            updateConditionsData(newData);
+
+            if (conditionsData.length > 0) {
+                updateDataInfo(data.chart_data);
+                updateChart();
+                document.getElementById('clearBtn').style.display = 'inline-block';
+            }
+        }
+    })
+    .catch(error => {
+        console.log('No existing data found');
+    });
+}
+
+function importConditionsFile() {
+    const fileInput = document.getElementById('conditionsFile');
+    const file = fileInput.files[0];
+
+    if (!file) {
+        showToast('请选择文件', 'warning');
+        return;
+    }
+
+    if (!file.name.toLowerCase().endsWith('.xlsx') && !file.name.toLowerCase().endsWith('.xls')) {
+        showToast('文件格式错误，请选择.xlsx或.xls文件', 'error');
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    // 显示加载状态 - 通过按钮选择器而不是event.target
+    const importBtn = document.querySelector('button[onclick="importConditionsFile()"]');
+    const originalText = importBtn.innerHTML;
+    importBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>导入中...';
+    importBtn.disabled = true;
+
+    fetch('/conditions/import_excel', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            updateConditionsData(data.conditions_data);
+            currentProfileJobId = data.profile_jobid;
+
+            // 更新数据信息显示
+            updateDataInfo({
+                data_points: data.data_points,
+                time_range: data.time_range,
+                current_range: data.current_range,
+                profile_info: { profile_jobid: data.profile_jobid }
+            });
+
+            // 更新图表
+            updateChart();
+
+            // 显示清除按钮
+            document.getElementById('clearBtn').style.display = 'inline-block';
+
+            showToast(data.message, 'success');
+        } else {
+            showToast(data.message, 'error');
+        }
+    })
+    .catch(error => {
+        showToast('导入失败: ' + error.message, 'error');
+    })
+    .finally(() => {
+        // 恢复按钮状态
+        importBtn.innerHTML = originalText;
+        importBtn.disabled = false;
+        fileInput.value = '';
+    });
+}
+
+function updateDataInfo(chartData) {
+    document.getElementById('dataPoints').textContent = chartData.data_points || conditionsData.length;
+
+    if (chartData.time_range) {
+        document.getElementById('timeRange').textContent =
+            chartData.time_range[0] + ' - ' + chartData.time_range[1];
+    }
+
+    if (chartData.current_range) {
+        document.getElementById('currentRange').textContent =
+            chartData.current_range[0].toFixed(3) + ' - ' + chartData.current_range[1].toFixed(3);
+    }
+
+    if (chartData.profile_info && chartData.profile_info.profile_jobid) {
+        document.getElementById('profileJobId').textContent =
+            chartData.profile_info.profile_jobid.substring(0, 8) + '...';
+    }
+
+    document.getElementById('dataInfo').style.display = 'block';
+
+    // 更新数据表格
+    updateDataTable();
+}
+
+function updateDataTable() {
+    const tableBody = document.getElementById('conditionsDataBody');
+
+    if (conditionsData.length === 0) {
+        // 显示默认示例数据
+        tableBody.innerHTML = `
+            <tr><td>0</td><td>50</td></tr>
+            <tr><td>10</td><td>50</td></tr>
+            <tr><td>20</td><td>50</td></tr>
+            <tr><td>30</td><td>0</td></tr>
+            <tr><td>40</td><td>0</td></tr>
+            <tr><td>50</td><td>0</td></tr>
+            <tr><td>...</td><td>...</td></tr>
+        `;
+        return;
+    }
+
+    // 清空表格并添加实际数据
+    tableBody.innerHTML = '';
+
+    conditionsData.forEach((item, index) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${item.time.toFixed(1)}</td>
+            <td>${item.current.toFixed(3)}</td>
+        `;
+        tableBody.appendChild(row);
+    });
+}
+
+function exportTableData() {
+    if (conditionsData.length === 0) {
+        showToast('没有数据可导出', 'warning');
+        return;
+    }
+
+    // 创建CSV内容
+    let csvContent = '时间(s),电流(A)\n';
+    conditionsData.forEach((item) => {
+        csvContent += `${item.time},${item.current}\n`;
+    });
+
+    // 创建下载链接
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `conditions_data_${new Date().getTime()}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    showToast('数据导出成功', 'success');
+}
+
+function updateChart() {
+    if (!conditionsChart || conditionsData.length === 0) return;
+
+    const labels = conditionsData.map(d => d.time);
+    const data = conditionsData.map(d => d.current);
+
+    conditionsChart.data.labels = labels;
+    conditionsChart.data.datasets[0].data = data;
+
+    // 自动调整坐标轴范围
+    conditionsChart.options.scales.x.min = undefined;
+    conditionsChart.options.scales.x.max = undefined;
+    conditionsChart.options.scales.y.min = undefined;
+    conditionsChart.options.scales.y.max = undefined;
+
+    conditionsChart.update();
+}
+
+// resetAxisRange function removed as axis controls are not in current layout
+
+function clearData() {
+    if (!confirm('确定要清除所有数据吗？')) {
+        return;
+    }
+
+    fetch('/conditions/clear_data', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            updateConditionsData([]);
+            currentProfileJobId = null;
+
+            // 隐藏数据信息和清除按钮
+            document.getElementById('dataInfo').style.display = 'none';
+            document.getElementById('clearBtn').style.display = 'none';
+
+            // 恢复默认数据表格显示
+            updateDataTable();
+
+            // 清空图表
+            conditionsChart.data.labels = [];
+            conditionsChart.data.datasets[0].data = [];
+            conditionsChart.update();
+
+            showToast(data.message, 'success');
+        } else {
+            showToast(data.message, 'error');
+        }
+    })
+    .catch(error => {
+        showToast('清除数据失败: ' + error.message, 'error');
+    });
+}
+
+function downloadTemplate() {
+    const link = document.createElement('a');
+    link.href = '/static/templates/calculation_conditions_template.xlsx';
+    link.download = 'calculation_conditions_template.xlsx';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+function importWorkingConditions() {
+    const modal = new bootstrap.Modal(document.getElementById('importModal'));
+    modal.show();
+}
+
+function processConditionsImport() {
+    const fileInput = document.getElementById('conditionsFileInput');
+    if (fileInput.files.length === 0) {
+        showStatus('请选择文件', 'warning');
+        return;
+    }
+    
+    const file = fileInput.files[0];
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    showStatus('正在导入文件...', 'warning');
+    
+    fetch('/conditions/import_excel', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            showStatus('文件导入成功！', 'success');
+            if (data.conditions_data) {
+                updateTableWithData(data.conditions_data);
+                updateConditionsData(data.conditions_data);
+                updateChart();
+            }
+            const modal = bootstrap.Modal.getInstance(document.getElementById('importModal'));
+            modal.hide();
+        } else {
+            showStatus('导入失败：' + data.message, 'error');
+        }
+    })
+    .catch(error => {
+        showStatus('导入失败：' + error.message, 'error');
+    });
+}
+
+function updateTableWithData(data) {
+    const tableBody = document.getElementById('conditionsTableBody');
+    tableBody.innerHTML = '';
+    
+    data.forEach(item => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${item.time}</td>
+            <td>${item.current}</td>
+        `;
+        tableBody.appendChild(row);
+    });
+}
+
+function exportWorkingConditions() {
+    if (conditionsData.length === 0) {
+        showStatus('没有数据可导出', 'warning');
+        return;
+    }
+    
+    fetch('/conditions/export_excel', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            conditions_data: conditionsData
+        })
+    })
+    .then(response => {
+        if (response.ok) {
+            return response.blob();
+        }
+        throw new Error('导出失败');
+    })
+    .then(blob => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        a.download = '计算工况_' + new Date().toISOString().slice(0,10) + '.xlsx';
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+        
+        showStatus('文件导出成功！', 'success');
+    })
+    .catch(error => {
+        showStatus('导出失败：' + error.message, 'error');
+    });
+}
+
+function startCalculation() {
+    // 验证输入数据
+    if (!validateInputs()) {
+        return;
+    }
+    
+    const calculateBtn = document.getElementById('calculateBtn');
+    calculateBtn.disabled = true;
+    calculateBtn.textContent = '计算中...';
+    
+    const calculationData = {
+        conditions_data: conditionsData,
+        initial_soc: parseFloat(document.getElementById('initialSOC').value),
+        initial_temp: parseFloat(document.getElementById('initialTemp').value),
+        upper_voltage: parseFloat(document.getElementById('upperVoltage').value),
+        lower_voltage: parseFloat(document.getElementById('lowerVoltage').value)
+    };
+    
+    document.getElementById('calculationStatus').textContent = '正在准备计算数据...';
+    
+    fetch('/conditions/start_calculation', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(calculationData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            showStatus('计算已启动！', 'success');
+            document.getElementById('calculationStatus').textContent = '计算进行中，请等待...';
+            // 这里可以添加轮询检查计算状态的逻辑
+            monitorCalculation(data.job_id);
+        } else {
+            showStatus('计算启动失败：' + data.message, 'error');
+            resetCalculateButton();
+        }
+    })
+    .catch(error => {
+        showStatus('计算启动失败：' + error.message, 'error');
+        resetCalculateButton();
+    });
+}
+
+function validateInputs() {
+    const initialSOC = parseFloat(document.getElementById('initialSOC').value);
+    const initialTemp = parseFloat(document.getElementById('initialTemp').value);
+    const upperVoltage = parseFloat(document.getElementById('upperVoltage').value);
+    const lowerVoltage = parseFloat(document.getElementById('lowerVoltage').value);
+    
+    if (isNaN(initialSOC) || initialSOC < 0 || initialSOC > 100) {
+        showStatus('初始SOC必须在0-100%之间', 'error');
+        return false;
+    }
+    
+    if (isNaN(initialTemp) || initialTemp < -40 || initialTemp > 80) {
+        showStatus('初始温度必须在-40-80°C之间', 'error');
+        return false;
+    }
+    
+    if (isNaN(upperVoltage) || upperVoltage <= 0) {
+        showStatus('上限电压必须大于0', 'error');
+        return false;
+    }
+    
+    if (isNaN(lowerVoltage) || lowerVoltage <= 0) {
+        showStatus('下限电压必须大于0', 'error');
+        return false;
+    }
+    
+    if (lowerVoltage >= upperVoltage) {
+        showStatus('下限电压必须小于上限电压', 'error');
+        return false;
+    }
+    
+    if (conditionsData.length === 0) {
+        showStatus('请先导入计算工况数据', 'error');
+        return false;
+    }
+    
+    return true;
+}
+
+function showToast(message, type = 'info') {
+    // 创建Toast元素
+    const toastContainer = document.querySelector('.toast-container') || createToastContainer();
+
+    const toastId = 'toast-' + Date.now();
+    const toastHtml = `
+        <div id="${toastId}" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header bg-${type === 'success' ? 'success' : type === 'error' ? 'danger' : 'info'} text-white">
+                <strong class="me-auto">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'} me-1"></i>
+                    ${type === 'success' ? '成功' : type === 'error' ? '错误' : '提示'}
+                </strong>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body">
+                ${message}
+            </div>
+        </div>
+    `;
+
+    toastContainer.insertAdjacentHTML('beforeend', toastHtml);
+
+    const toastElement = document.getElementById(toastId);
+    const toast = new bootstrap.Toast(toastElement, {
+        autohide: true,
+        delay: type === 'error' ? 5000 : 3000
+    });
+
+    toast.show();
+
+    // 清理已隐藏的toast
+    toastElement.addEventListener('hidden.bs.toast', function() {
+        toastElement.remove();
+    });
+}
+
+function createToastContainer() {
+    const container = document.createElement('div');
+    container.className = 'toast-container position-fixed bottom-0 end-0 p-3';
+    container.style.zIndex = '1055';
+    document.body.appendChild(container);
+    return container;
+}
+
+function monitorCalculation(jobId) {
+    // 模拟计算监控
+    setTimeout(() => {
+        document.getElementById('calculationStatus').textContent = '计算完成！';
+        showToast('计算成功完成，可查看结果', 'success');
+        resetCalculateButton();
+    }, 5000);
+}
+
+function resetCalculateButton() {
+    const calculateBtn = document.getElementById('calculateBtn');
+    calculateBtn.disabled = false;
+    calculateBtn.textContent = '计算';
+}
+
+function showStatus(message, type) {
+    const statusInfo = document.getElementById('statusInfo');
+    statusInfo.textContent = message;
+    statusInfo.className = `status-info ${type}`;
+    statusInfo.style.display = 'block';
+    
+    setTimeout(() => {
+        statusInfo.style.display = 'none';
+    }, 5000);
+}
+</script>
+{% endblock %}

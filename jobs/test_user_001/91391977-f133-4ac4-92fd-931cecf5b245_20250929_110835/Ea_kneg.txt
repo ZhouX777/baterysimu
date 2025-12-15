@@ -1,0 +1,2 @@
+# Negative Electrode Reaction Activation Energy
+Ea	30000	J/mol	Activation energy

@@ -1,0 +1,10 @@
+Flask==2.3.3
+Flask-Session==0.5.0
+pandas==2.0.3
+openpyxl==3.1.2
+numpy==1.24.3
+matplotlib==3.7.2
+plotly==5.15.0
+Werkzeug==2.3.7
+Jinja2==3.1.2
+python-dotenv==1.0.0

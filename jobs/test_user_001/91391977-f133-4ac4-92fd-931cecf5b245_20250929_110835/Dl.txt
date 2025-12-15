@@ -1,0 +1,8 @@
+# Liquid Diffusion Coefficient
+Temperature[K]	Diffusion_Coefficient[m²/s]
+273	1.75e-10
+283	1.85e-10
+293	1.95e-10
+303	2.05e-10
+313	2.15e-10
+323	2.26e-10

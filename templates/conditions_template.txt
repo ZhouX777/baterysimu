@@ -1,0 +1,11 @@
+# Calculation Conditions Template
+# Condition_Name	Default_Value	Description
+Initial SOC	50	初始荷电状态 (%)
+Initial Temperature	25	初始温度 (°C)
+Upper Voltage Limit	4.2	上限电压 (V)
+Lower Voltage Limit	2.8	下限电压 (V)
+Current Rate	1C	电流倍率
+Simulation Time	3600	仿真时间 (s)
+Time Step	1	时间步长 (s)
+Convergence Tolerance	1e-6	收敛容差
+Max Iterations	100	最大迭代次数

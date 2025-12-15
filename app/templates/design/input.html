@@ -1,0 +1,633 @@
+{% extends "base.html" %}
+
+{% block title %}设计输入表 - 电池设计应用{% endblock %}
+
+{% block extra_css %}
+<style>
+.design-table {
+    border-collapse: collapse;
+    width: 100%;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.design-table th {
+    background-color: #6c7ae0;
+    color: white;
+    padding: 15px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.design-table td {
+    padding: 12px 15px;
+    border-bottom: 1px solid #e0e0e0;
+    text-align: center;
+}
+
+.design-table tr:nth-child(even) {
+    background-color: #f8f9fa;
+}
+
+.design-table tr:nth-child(odd) {
+    background-color: #e8eaf6;
+}
+
+.parameter-input {
+    border: none;
+    background: transparent;
+    text-align: center;
+    font-size: 14px;
+    width: 100%;
+    padding: 5px;
+}
+
+.parameter-input:focus {
+    outline: 2px solid #6c7ae0;
+    background: white;
+    border-radius: 4px;
+}
+
+.parameter-input.valid {
+    background-color: #e8f5e8 !important;
+}
+
+.parameter-input.invalid {
+    background-color: #ffebee !important;
+    color: #d32f2f;
+}
+
+.unit-select {
+    border: none;
+    background: transparent;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.unit-select:focus {
+    outline: 2px solid #6c7ae0;
+    background: white;
+    border-radius: 4px;
+}
+
+.unit-select.invalid {
+    background-color: #ffebee !important;
+    color: #d32f2f;
+}
+
+.action-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-left: 20px;
+}
+
+.action-btn {
+    background-color: #6c7ae0;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    min-width: 100px;
+}
+
+.action-btn:hover {
+    background-color: #5a6fd8;
+}
+
+.stats-container {
+    margin-top: 20px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- 主要内容区域 -->
+        <div class="col-md-9">
+            <h2 class="mb-4"><i class="fas fa-table me-2"></i>设计输入表</h2>
+
+            <!-- 参数表格 -->
+            <table class="design-table">
+                <thead>
+                    <tr>
+                        <th width="30%">名称</th>
+                        <th width="30%">值</th>
+                        <th width="20%">单位</th>
+                    </tr>
+                </thead>
+                <tbody id="parametersTable">
+                    <tr>
+                        <td>负极集流体厚度</td>
+                        <td><input type="text" class="parameter-input" value="{{ design_data.get('L_nec', {}).get('value', '6') }}" placeholder="请输入值" onchange="validateInput(this)" data-param="L_nec"></td>
+                        <td>
+                            <select class="form-select unit-select" onchange="updateUnit(this)" data-param="L_nec">
+                                <option value="um" {% if design_data.get('L_nec', {}).get('unit') == 'um' %}selected{% endif %}>um</option>
+                                <option value="mm" {% if design_data.get('L_nec', {}).get('unit') == 'mm' %}selected{% endif %}>mm</option>
+                                <option value="m" {% if design_data.get('L_nec', {}).get('unit') == 'm' %}selected{% endif %}>m</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>负极材料厚度</td>
+                        <td><input type="text" class="parameter-input" value="{{ design_data.get('L_neg', {}).get('value', '146') }}" placeholder="请输入值" onchange="validateInput(this)" data-param="L_neg"></td>
+                        <td>
+                            <select class="form-select unit-select" onchange="updateUnit(this)" data-param="L_neg">
+                                <option value="um" {% if design_data.get('L_neg', {}).get('unit') == 'um' %}selected{% endif %}>um</option>
+                                <option value="mm" {% if design_data.get('L_neg', {}).get('unit') == 'mm' %}selected{% endif %}>mm</option>
+                                <option value="m" {% if design_data.get('L_neg', {}).get('unit') == 'm' %}selected{% endif %}>m</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>隔膜厚度</td>
+                        <td><input type="text" class="parameter-input" value="{{ design_data.get('L_sep', {}).get('value', '12') }}" placeholder="请输入值" onchange="validateInput(this)" data-param="L_sep"></td>
+                        <td>
+                            <select class="form-select unit-select" onchange="updateUnit(this)" data-param="L_sep">
+                                <option value="um" {% if design_data.get('L_sep', {}).get('unit') == 'um' %}selected{% endif %}>um</option>
+                                <option value="mm" {% if design_data.get('L_sep', {}).get('unit') == 'mm' %}selected{% endif %}>mm</option>
+                                <option value="m" {% if design_data.get('L_sep', {}).get('unit') == 'm' %}selected{% endif %}>m</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>正极材料厚度</td>
+                        <td><input type="text" class="parameter-input" value="{{ design_data.get('L_pos', {}).get('value', '162') }}" placeholder="请输入值" onchange="validateInput(this)" data-param="L_pos"></td>
+                        <td>
+                            <select class="form-select unit-select" onchange="updateUnit(this)" data-param="L_pos">
+                                <option value="um" {% if design_data.get('L_pos', {}).get('unit') == 'um' %}selected{% endif %}>um</option>
+                                <option value="mm" {% if design_data.get('L_pos', {}).get('unit') == 'mm' %}selected{% endif %}>mm</option>
+                                <option value="m" {% if design_data.get('L_pos', {}).get('unit') == 'm' %}selected{% endif %}>m</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>正极集流体厚度</td>
+                        <td><input type="text" class="parameter-input" value="{{ design_data.get('L_pec', {}).get('value', '14') }}" placeholder="请输入值" onchange="validateInput(this)" data-param="L_pec"></td>
+                        <td>
+                            <select class="form-select unit-select" onchange="updateUnit(this)" data-param="L_pec">
+                                <option value="um" {% if design_data.get('L_pec', {}).get('unit') == 'um' %}selected{% endif %}>um</option>
+                                <option value="mm" {% if design_data.get('L_pec', {}).get('unit') == 'mm' %}selected{% endif %}>mm</option>
+                                <option value="m" {% if design_data.get('L_pec', {}).get('unit') == 'm' %}selected{% endif %}>m</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>电芯宽度(正极极片宽度)</td>
+                        <td><input type="text" class="parameter-input" value="{{ design_data.get('W_cell', {}).get('value', '200') }}" placeholder="请输入值" onchange="validateInput(this)" data-param="W_cell"></td>
+                        <td>
+                            <select class="form-select unit-select" onchange="updateUnit(this)" data-param="W_cell">
+                                <option value="mm" {% if design_data.get('W_cell', {}).get('unit') == 'mm' %}selected{% endif %}>mm</option>
+                                <option value="cm" {% if design_data.get('W_cell', {}).get('unit') == 'cm' %}selected{% endif %}>cm</option>
+                                <option value="m" {% if design_data.get('W_cell', {}).get('unit') == 'm' %}selected{% endif %}>m</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>电芯高度(正极极片高度)</td>
+                        <td><input type="text" class="parameter-input" value="{{ design_data.get('H_cell', {}).get('value', '100') }}" placeholder="请输入值" onchange="validateInput(this)" data-param="H_cell"></td>
+                        <td>
+                            <select class="form-select unit-select" onchange="updateUnit(this)" data-param="H_cell">
+                                <option value="mm" {% if design_data.get('H_cell', {}).get('unit') == 'mm' %}selected{% endif %}>mm</option>
+                                <option value="cm" {% if design_data.get('H_cell', {}).get('unit') == 'cm' %}selected{% endif %}>cm</option>
+                                <option value="m" {% if design_data.get('H_cell', {}).get('unit') == 'm' %}selected{% endif %}>m</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>正极集流体层数</td>
+                        <td><input type="text" class="parameter-input" value="{{ design_data.get('n_layer', {}).get('value', '24') }}" placeholder="请输入值" onchange="validateInput(this)" data-param="n_layer"></td>
+                        <td>
+                            <span class="text-muted">无量纲</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>电芯标称容量</td>
+                        <td><input type="text" class="parameter-input" value="{{ design_data.get('Q_cell', {}).get('value', '53.865') }}" placeholder="请输入值" onchange="validateInput(this)" data-param="Q_cell"></td>
+                        <td>
+                            <select class="form-select unit-select" onchange="updateUnit(this)" data-param="Q_cell">
+                                <option value="Ah" {% if design_data.get('Q_cell', {}).get('unit') == 'Ah' %}selected{% endif %}>Ah</option>
+                                <option value="mAh" {% if design_data.get('Q_cell', {}).get('unit') == 'mAh' %}selected{% endif %}>mAh</option>
+                                <option value="Wh" {% if design_data.get('Q_cell', {}).get('unit') == 'Wh' %}selected{% endif %}>Wh</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>正极材料压实密度</td>
+                        <td><input type="text" class="parameter-input" value="{{ design_data.get('PD_pos', {}).get('value', '2.5') }}" placeholder="请输入值" onchange="validateInput(this)" data-param="PD_pos"></td>
+                        <td>
+                            <select class="form-select unit-select" onchange="updateUnit(this)" data-param="PD_pos">
+                                <option value="g/cm³" {% if design_data.get('PD_pos', {}).get('unit') == 'g/cm³' %}selected{% endif %}>g/cm³</option>
+                                <option value="kg/m³" {% if design_data.get('PD_pos', {}).get('unit') == 'kg/m³' %}selected{% endif %}>kg/m³</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>负极材料压实密度</td>
+                        <td><input type="text" class="parameter-input" value="{{ design_data.get('PD_neg', {}).get('value', '1.304') }}" placeholder="请输入值" onchange="validateInput(this)" data-param="PD_neg"></td>
+                        <td>
+                            <select class="form-select unit-select" onchange="updateUnit(this)" data-param="PD_neg">
+                                <option value="g/cm³" {% if design_data.get('PD_neg', {}).get('unit') == 'g/cm³' %}selected{% endif %}>g/cm³</option>
+                                <option value="kg/m³" {% if design_data.get('PD_neg', {}).get('unit') == 'kg/m³' %}selected{% endif %}>kg/m³</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>正极材料活性物质比例</td>
+                        <td><input type="text" class="parameter-input" value="{{ design_data.get('Pos_loading', {}).get('value', '0.97') }}" placeholder="请输入值" onchange="validateInput(this)" data-param="Pos_loading"></td>
+                        <td>
+                            <span class="text-muted">无量纲</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>负极材料活性物质比例</td>
+                        <td><input type="text" class="parameter-input" value="{{ design_data.get('Neg_loading', {}).get('value', '0.97') }}" placeholder="请输入值" onchange="validateInput(this)" data-param="Neg_loading"></td>
+                        <td>
+                            <span class="text-muted">无量纲</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>正极循环克容量</td>
+                        <td><input type="text" class="parameter-input" value="{{ design_data.get('Q_pos_perg_Cycle', {}).get('value', '170') }}" placeholder="请输入值" onchange="validateInput(this)" data-param="Q_pos_perg_Cycle"></td>
+                        <td>
+                            <select class="form-select unit-select" onchange="updateUnit(this)" data-param="Q_pos_perg_Cycle">
+                                <option value="mAh/g" {% if design_data.get('Q_pos_perg_Cycle', {}).get('unit') == 'mAh/g' %}selected{% endif %}>mAh/g</option>
+                                <option value="Ah/kg" {% if design_data.get('Q_pos_perg_Cycle', {}).get('unit') == 'Ah/kg' %}selected{% endif %}>Ah/kg</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>负极循环克容量</td>
+                        <td><input type="text" class="parameter-input" value="{{ design_data.get('Q_neg_perg_Cycle', {}).get('value', '372') }}" placeholder="请输入值" onchange="validateInput(this)" data-param="Q_neg_perg_Cycle"></td>
+                        <td>
+                            <select class="form-select unit-select" onchange="updateUnit(this)" data-param="Q_neg_perg_Cycle">
+                                <option value="mAh/g" {% if design_data.get('Q_neg_perg_Cycle', {}).get('unit') == 'mAh/g' %}selected{% endif %}>mAh/g</option>
+                                <option value="Ah/kg" {% if design_data.get('Q_neg_perg_Cycle', {}).get('unit') == 'Ah/kg' %}selected{% endif %}>Ah/kg</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>隔膜孔隙率</td>
+                        <td><input type="text" class="parameter-input" value="{{ design_data.get('epsl_sep', {}).get('value', '0.38') }}" placeholder="请输入值" onchange="validateInput(this)" data-param="epsl_sep"></td>
+                        <td>
+                            <span class="text-muted">无量纲</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 右侧操作按钮 -->
+        <div class="col-md-3">
+            <div class="action-buttons">
+                <button class="action-btn" onclick="importExcel()">导入</button>
+                <button class="action-btn" onclick="exportExcel()">导出</button>
+                <button class="action-btn" onclick="validateAll()">确认修改</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 统计信息 -->
+    <div class="stats-container">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title text-primary">总参数</h5>
+                        <h3 class="text-primary" id="totalCount">16</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title text-success">已设置</h5>
+                        <h3 class="text-success" id="validCount">3</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title text-warning">待设置</h5>
+                        <h3 class="text-warning" id="pendingCount">5</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+<script>
+// 参数验证规则 - 对应16个设计参数
+const validationRules = {
+    'L_nec': { min: 0.1, max: 50, units: ['um', 'mm'], type: 'thickness', description: '负极集流体厚度' },
+    'L_neg': { min: 10, max: 500, units: ['um', 'mm'], type: 'thickness', description: '负极材料厚度' },
+    'L_sep': { min: 5, max: 100, units: ['um', 'mm'], type: 'thickness', description: '隔膜厚度' },
+    'L_pos': { min: 10, max: 500, units: ['um', 'mm'], type: 'thickness', description: '正极材料厚度' },
+    'L_pec': { min: 0.1, max: 50, units: ['um', 'mm'], type: 'thickness', description: '正极集流体厚度' },
+    'W_cell': { min: 10, max: 1000, units: ['mm', 'cm', 'm'], type: 'dimension', description: '电芯宽度' },
+    'H_cell': { min: 10, max: 1000, units: ['mm', 'cm', 'm'], type: 'dimension', description: '电芯高度' },
+    'n_layer': { min: 1, max: 100, units: [], type: 'count', description: '正极集流体层数' },
+    'Q_cell': { min: 0.1, max: 1000, units: ['Ah', 'mAh', 'Wh'], type: 'capacity', description: '电芯标称容量' },
+    'PD_pos': { min: 0.5, max: 10, units: ['g/cm³', 'kg/m³'], type: 'density', description: '正极材料压实密度' },
+    'PD_neg': { min: 0.5, max: 10, units: ['g/cm³', 'kg/m³'], type: 'density', description: '负极材料压实密度' },
+    'Pos_loading': { min: 0.1, max: 1.0, units: [], type: 'ratio', description: '正极材料活性物质比例' },
+    'Neg_loading': { min: 0.1, max: 1.0, units: [], type: 'ratio', description: '负极材料活性物质比例' },
+    'Q_pos_perg_Cycle': { min: 50, max: 500, units: ['mAh/g', 'Ah/kg'], type: 'specific_capacity', description: '正极循环克容量' },
+    'Q_neg_perg_Cycle': { min: 100, max: 1000, units: ['mAh/g', 'Ah/kg'], type: 'specific_capacity', description: '负极循环克容量' },
+    'epsl_sep': { min: 0.1, max: 0.9, units: [], type: 'porosity', description: '隔膜孔隙率' }
+};
+
+function validateInput(input) {
+    const value = input.value.trim();
+    const paramName = input.getAttribute('data-param');
+    const row = input.closest('tr');
+    const unitSelect = row.querySelector('.unit-select');
+    const unit = unitSelect ? unitSelect.value : '';
+
+    // 清除之前的样式
+    input.classList.remove('valid', 'invalid');
+
+    if (!value) {
+        // 空值，恢复默认样式
+        updateCounts();
+        return;
+    }
+
+    // 验证数值
+    const numValue = parseFloat(value);
+    let isValid = true;
+    let errorMessage = '';
+
+    if (isNaN(numValue)) {
+        isValid = false;
+        errorMessage = '请输入有效数字';
+    } else if (validationRules[paramName]) {
+        const rule = validationRules[paramName];
+
+        // 范围验证
+        if (numValue < rule.min || numValue > rule.max) {
+            isValid = false;
+            errorMessage = `${rule.description}: 值应在 ${rule.min} - ${rule.max} 范围内`;
+        }
+
+        // 单位验证
+        if (isValid && rule.units.length > 0 && unitSelect) {
+            if (!rule.units.includes(unit)) {
+                isValid = false;
+                errorMessage = `${rule.description}: 单位应为 ${rule.units.join(', ')} 之一`;
+                unitSelect.classList.add('invalid');
+            } else {
+                unitSelect.classList.remove('invalid');
+            }
+        }
+    }
+
+    // 应用样式
+    if (isValid) {
+        input.classList.add('valid');
+        // 实时保存到内存对象（功能③）
+        saveToMemory(paramName, numValue, unit);
+    } else {
+        input.classList.add('invalid');
+        showToast(errorMessage, 'error');
+    }
+
+    updateCounts();
+}
+
+function updateUnit(select) {
+    const paramName = select.getAttribute('data-param');
+    const row = select.closest('tr');
+    const input = row.querySelector('.parameter-input');
+    const unit = select.value;
+
+    // 验证单位是否有效
+    if (validationRules[paramName] && validationRules[paramName].units.length > 0) {
+        if (!validationRules[paramName].units.includes(unit)) {
+            select.classList.add('invalid');
+            const rule = validationRules[paramName];
+            showToast(`${rule.description}: 单位应为 ${rule.units.join(', ')} 之一`, 'error');
+            return;
+        }
+    }
+
+    select.classList.remove('invalid');
+
+    // 如果有值，重新验证输入并保存到内存
+    if (input.value.trim()) {
+        validateInput(input);
+    }
+}
+
+function saveToMemory(paramName, value, unit) {
+    // 实时映射到内存对象（功能③）
+    fetch('/design/update_parameter', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            parameter: paramName,
+            value: value,
+            unit: unit
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status !== 'success') {
+            console.error('保存失败:', data.message);
+        }
+    })
+    .catch(error => {
+        console.error('保存错误:', error);
+    });
+}
+
+function showTooltip(element, message) {
+    // 简单的错误提示
+    element.title = message;
+    setTimeout(() => {
+        element.title = '';
+    }, 3000);
+}
+
+function updateCounts() {
+    const inputs = document.querySelectorAll('.parameter-input');
+    let validCount = 0;
+    let pendingCount = 0;
+
+    inputs.forEach(input => {
+        const value = input.value.trim();
+        if (value && !isNaN(value) && parseFloat(value) > 0) {
+            validCount++;
+        } else {
+            pendingCount++;
+        }
+    });
+
+    document.getElementById('validCount').textContent = validCount;
+    document.getElementById('pendingCount').textContent = pendingCount;
+}
+
+function importExcel() {
+    // 创建文件选择器
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = '.xlsx,.xls';
+    fileInput.style.display = 'none';
+
+    fileInput.onchange = function(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const formData = new FormData();
+            formData.append('upload', file);  // 修改字段名为 'upload'
+
+            // 显示加载状态
+            showToast('正在导入文件...', 'info');
+
+            fetch('/design/', {  // 修改为主路由
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (response.ok) {
+                    showToast('文件导入成功！', 'success');
+                    // 刷新页面以显示更新的数据
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
+                } else {
+                    return response.text().then(text => {
+                        showToast('导入失败：' + text, 'error');
+                    });
+                }
+            })
+            .catch(error => {
+                showToast('导入失败：' + error.message, 'error');
+            });
+        }
+    };
+
+    // 触发文件选择
+    document.body.appendChild(fileInput);
+    fileInput.click();
+    document.body.removeChild(fileInput);
+}
+
+function fillTableWithData(parameters) {
+    // 将导入的数据填充到表格中
+    for (const [paramName, paramData] of Object.entries(parameters)) {
+        const input = document.querySelector(`input[data-param="${paramName}"]`);
+        const unitSelect = document.querySelector(`select[data-param="${paramName}"]`);
+
+        if (input && paramData.value !== undefined) {
+            input.value = paramData.value;
+            validateInput(input);
+        }
+
+        if (unitSelect && paramData.unit) {
+            // 检查单位是否在选项中
+            const option = unitSelect.querySelector(`option[value="${paramData.unit}"]`);
+            if (option) {
+                unitSelect.value = paramData.unit;
+            }
+        }
+    }
+}
+
+function exportExcel() {
+    // 收集当前表格数据
+    const tableData = {};
+    const inputs = document.querySelectorAll('.parameter-input');
+
+    inputs.forEach(input => {
+        const paramName = input.getAttribute('data-param');
+        const value = input.value.trim();
+        const row = input.closest('tr');
+        const unitSelect = row.querySelector('.unit-select');
+        const unit = unitSelect ? unitSelect.value : '';
+        const paramLabel = row.querySelector('td:first-child').textContent;
+
+        if (value) {
+            tableData[paramName] = {
+                label: paramLabel,
+                value: value,
+                unit: unit
+            };
+        }
+    });
+
+    // 发送导出请求
+    fetch('/design/export_excel', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            parameters: tableData
+        })
+    })
+    .then(response => {
+        if (response.ok) {
+            return response.blob();
+        }
+        throw new Error('导出失败');
+    })
+    .then(blob => {
+        // 创建下载链接
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        a.download = '设计输入表_' + new Date().toISOString().slice(0,10) + '.xlsx';
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+
+        showToast('文件导出成功！', 'success');
+    })
+    .catch(error => {
+        showToast('导出失败：' + error.message, 'error');
+    });
+}
+
+function validateAll() {
+    const inputs = document.querySelectorAll('.parameter-input');
+    inputs.forEach(validateInput);
+    showToast('所有参数已验证完成！', 'success');
+}
+
+
+
+function showToast(message, type) {
+    // 简单的toast实现
+    const toast = document.createElement('div');
+    toast.className = `alert alert-${type === 'error' ? 'danger' : type} position-fixed`;
+    toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999;';
+    toast.textContent = message;
+    document.body.appendChild(toast);
+
+    setTimeout(() => {
+        toast.remove();
+    }, 3000);
+}
+
+// 初始化计数
+document.addEventListener('DOMContentLoaded', function() {
+    updateCounts();
+});
+</script>
+{% endblock %}

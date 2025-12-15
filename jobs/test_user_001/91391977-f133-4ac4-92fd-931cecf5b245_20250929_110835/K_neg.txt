@@ -1,0 +1,4 @@
+# Negative Electrode Kinetic Parameters
+k0	5e-6	A/m²	Exchange current density
+alpha_a	0.5	-	Anodic transfer coefficient
+alpha_c	0.5	-	Cathodic transfer coefficient

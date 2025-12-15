@@ -1,0 +1,2 @@
+# Positive Electrode Diffusion Activation Energy
+Ea_ds	20000	J/mol	Diffusion activation energy

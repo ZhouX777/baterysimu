@@ -1,0 +1,3 @@
+# Negative Electrode Diffusion Coefficient
+Ds	3.9e-14	m²/s	Solid diffusion coefficient
+Temperature_dependence	Arrhenius	-	Temperature dependence

@@ -1,0 +1,755 @@
+{% extends "base.html" %}
+
+{% block title %}结果分析{% endblock %}
+
+{% block extra_css %}
+<style>
+.results-container {
+    padding: 20px;
+    background: #f8f9fa;
+    min-height: 100vh;
+}
+
+.main-content {
+    display: flex;
+    gap: 20px;
+    height: calc(100vh - 120px);
+}
+
+.center-panel {
+    flex: 1;
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+}
+
+.right-panel {
+    width: 300px;
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.action-buttons {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.action-btn {
+    background: #6c7ae0;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.3s;
+}
+
+.action-btn:hover:not(:disabled) {
+    background: #5a6fd8;
+}
+
+.action-btn:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+}
+
+.data-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-height: 0; /* 允许flex子元素收缩 */
+}
+
+.data-display-area {
+    flex: 1;
+    display: flex;
+    gap: 20px;
+    min-height: 0;
+}
+
+.table-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.chart-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.table-container {
+    flex: 1;
+    max-height: 500px;
+    min-height: 300px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    background: white;
+}
+
+/* 自定义滚动条样式 - 与界面三保持一致 */
+.table-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+.table-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+.table-container::-webkit-scrollbar-thumb {
+    background: #5a67d8;
+    border-radius: 4px;
+}
+
+.table-container::-webkit-scrollbar-thumb:hover {
+    background: #4c51bf;
+}
+
+.results-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.results-table th {
+    background: #6c7ae0;
+    color: white;
+    padding: 12px;
+    text-align: left;
+    position: sticky;
+    top: 0;
+}
+
+.results-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #eee;
+}
+
+.results-table tbody tr:nth-child(even) {
+    background: #f8f9fa;
+}
+
+.results-table tbody tr:hover {
+    background: #e3f2fd;
+}
+
+.chart-container {
+    height: 400px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    padding: 10px;
+    background: white;
+}
+
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 300px;
+    color: #999;
+    text-align: center;
+}
+
+.empty-state i {
+    font-size: 48px;
+    margin-bottom: 20px;
+}
+
+.panel-section {
+    margin-bottom: 25px;
+}
+
+.panel-section h6 {
+    color: #333;
+    margin-bottom: 15px;
+    font-weight: 600;
+    border-bottom: 2px solid #6c7ae0;
+    padding-bottom: 5px;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 500;
+    color: #555;
+}
+
+.form-control {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #6c7ae0;
+    box-shadow: 0 0 0 2px rgba(108, 122, 224, 0.2);
+}
+
+.file-info {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 5px;
+    border-left: 4px solid #6c7ae0;
+}
+
+.file-info p {
+    margin: 5px 0;
+    font-size: 14px;
+}
+
+.status-info {
+    padding: 10px;
+    border-radius: 4px;
+    margin-bottom: 15px;
+    display: none;
+}
+
+.status-info.success {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.status-info.error {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.status-info.warning {
+    background: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeaa7;
+}
+
+/* 数据计数徽章样式 */
+.badge {
+    display: inline-block;
+    padding: 0.35em 0.65em;
+    font-size: 0.75em;
+    font-weight: 700;
+    line-height: 1;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: baseline;
+    border-radius: 0.375rem;
+}
+
+.badge.bg-primary {
+    background-color: #6c7ae0 !important;
+    color: white;
+}
+
+/* 表格标题样式 */
+.table-section h6, .chart-section h6 {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    color: #333;
+    font-weight: 600;
+    border-bottom: 2px solid #6c7ae0;
+    padding-bottom: 5px;
+}
+
+/* 响应式调整 */
+@media (max-width: 1200px) {
+    .data-display-area {
+        flex-direction: column;
+    }
+
+    .table-section, .chart-section {
+        flex: none;
+    }
+
+    .table-container {
+        max-height: 300px;
+    }
+
+    .chart-container {
+        height: 300px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="results-container">
+    <div class="main-content">
+        <!-- 数据表格和图表 -->
+        <div class="center-panel">
+            <!-- 页面标题 -->
+            <h2 class="mb-4"><i class="fas fa-chart-line me-2"></i>结果分析</h2>
+
+            <!-- 操作按钮 -->
+            <div class="action-buttons">
+                <button class="action-btn" onclick="importResultFile()">
+                    <i class="fas fa-folder-open me-2"></i>结果文件选取
+                </button>
+                <button class="action-btn" onclick="downloadResults()" id="downloadBtn" disabled>
+                    <i class="fas fa-download me-2"></i>数据下载
+                </button>
+                <button class="action-btn" onclick="resetResults()" id="resetBtn">
+                    <i class="fas fa-sync-alt me-2"></i>重置结果
+                </button>
+            </div>
+
+            <!-- 状态信息 -->
+            <div id="statusInfo" class="status-info"></div>
+
+            <!-- 数据显示区域 -->
+            <div class="data-section">
+                <!-- 空状态 -->
+                <div id="emptyState" class="empty-state">
+                    <i class="fas fa-file-alt"></i>
+                    <h5>请选择结果文件</h5>
+                    <p>点击"结果文件选取"按钮导入 results_Qh_jobid.txt 或 results_Ecell_jobid.txt 文件</p>
+                </div>
+
+                <!-- 数据显示区域 - 表格和图表并排 -->
+                <div class="data-display-area" id="dataDisplayArea" style="display: none;">
+                    <!-- 左侧：数据表格 -->
+                    <div class="table-section">
+                        <h6 style="margin-bottom: 10px; color: #333; font-weight: 600;">
+                            <i class="fas fa-table me-2"></i>数据表格
+                            <span id="dataCountBadge" class="badge bg-primary ms-2">0 条数据</span>
+                        </h6>
+                        <div class="table-container" id="resultsTable">
+                            <table class="results-table">
+                                <thead id="tableHead"></thead>
+                                <tbody id="tableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 右侧：图表 -->
+                    <div class="chart-section">
+                        <h6 style="margin-bottom: 10px; color: #333; font-weight: 600;">
+                            <i class="fas fa-chart-line me-2"></i>数据图表
+                        </h6>
+                        <div class="chart-container">
+                            <canvas id="resultsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧控制面板 -->
+        <div class="right-panel">
+            <!-- 文件信息 -->
+            <div class="panel-section" id="fileInfo" style="display: none;">
+                <h6>文件信息</h6>
+                <div class="file-info">
+                    <p><strong>文件名：</strong><span id="fileName">-</span></p>
+                    <p><strong>文件大小：</strong><span id="fileSize">-</span></p>
+                    <p><strong>数据点数：</strong><span id="dataCount">-</span></p>
+                    <p><strong>文件类型：</strong><span id="fileType">-</span></p>
+                </div>
+            </div>
+
+            <!-- 图表设置 -->
+            <div class="panel-section">
+                <h6>图表设置</h6>
+                <div class="form-group">
+                    <label for="xAxisSelect">横坐标 (X轴)</label>
+                    <select id="xAxisSelect" class="form-control">
+                        <option value="">请先选择文件</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="yAxisSelect">纵坐标 (Y轴)</label>
+                    <select id="yAxisSelect" class="form-control">
+                        <option value="">请先选择文件</option>
+                    </select>
+                </div>
+                <button class="action-btn" onclick="updateChart()" id="updateChartBtn" disabled style="width: 100%;">
+                    <i class="fas fa-sync-alt me-2"></i>更新图表
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 隐藏的文件输入 -->
+<input type="file" id="fileInput" accept=".txt" style="display: none;" onchange="handleFileSelect(event)">
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+let currentData = null;
+let currentChart = null;
+let resultsList = []; // 存储所有导入的结果文件
+
+function importResultFile() {
+    const fileInput = document.getElementById('fileInput');
+    fileInput.click();
+}
+
+function handleFileSelect(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    
+    // 验证文件名格式
+    const filename = file.name;
+    const isHeatFile = filename.match(/^results_Qh_(.+)\.txt$/);
+    const isVoltageFile = filename.match(/^results_Ecell_(.+)\.txt$/);
+    
+    if (!isHeatFile && !isVoltageFile) {
+        showStatus('文件名格式不正确！请选择格式为 results_Qh_jobid.txt 或 results_Ecell_jobid.txt 的文件', 'error');
+        return;
+    }
+    
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            const content = e.target.result;
+            const data = parseResultFile(content, filename);
+            
+            if (data) {
+                // 添加到结果列表
+                resultsList.push(data);
+                currentData = data;
+                
+                // 更新界面
+                updateFileInfo(data);
+                displayDataTable(data);
+                updateAxisOptions(data.columns);
+                
+                // 启用按钮
+                document.getElementById('downloadBtn').disabled = false;
+                document.getElementById('updateChartBtn').disabled = false;
+                
+                // 默认显示第一个图表
+                if (data.columns.length >= 2) {
+                    document.getElementById('xAxisSelect').value = data.columns[0];
+                    document.getElementById('yAxisSelect').value = data.columns[1];
+                    updateChart();
+                }
+                
+                showStatus(`成功导入 ${filename}`, 'success');
+            }
+        } catch (error) {
+            showStatus('文件解析失败：' + error.message, 'error');
+        }
+    };
+    
+    reader.readAsText(file);
+}
+
+function parseResultFile(content, filename) {
+    const lines = content.trim().split('\n');
+    if (lines.length < 2) {
+        throw new Error('文件内容不足');
+    }
+    
+    // 解析表头
+    const headers = lines[0].split('\t');
+    const columns = headers.map(h => h.trim());
+    
+    // 解析数据行
+    const data = [];
+    for (let i = 1; i < lines.length; i++) {
+        const values = lines[i].split('\t');
+        if (values.length === columns.length) {
+            const row = values.map(v => {
+                const num = parseFloat(v.trim());
+                return isNaN(num) ? v.trim() : num;
+            });
+            data.push(row);
+        }
+    }
+    
+    // 计算文件大小
+    const sizeKB = (content.length / 1024).toFixed(1);
+    
+    return {
+        filename: filename,
+        size: `${sizeKB} KB`,
+        columns: columns,
+        data: data,
+        type: filename.includes('_Qh_') ? 'heat' : 'voltage'
+    };
+}
+
+function updateFileInfo(data) {
+    document.getElementById('fileName').textContent = data.filename;
+    document.getElementById('fileSize').textContent = data.size;
+    document.getElementById('dataCount').textContent = data.data.length;
+    document.getElementById('fileType').textContent = data.type === 'heat' ? '产热文件' : '电压文件';
+    document.getElementById('fileInfo').style.display = 'block';
+}
+
+function displayDataTable(data) {
+    const emptyState = document.getElementById('emptyState');
+    const dataDisplayArea = document.getElementById('dataDisplayArea');
+    const tableHead = document.getElementById('tableHead');
+    const tableBody = document.getElementById('tableBody');
+    const dataCountBadge = document.getElementById('dataCountBadge');
+
+    // 隐藏空状态，显示数据区域
+    emptyState.style.display = 'none';
+    dataDisplayArea.style.display = 'flex';
+
+    // 更新数据计数徽章
+    dataCountBadge.textContent = `${data.data.length} 条数据`;
+
+    // 生成表头
+    const headerRow = document.createElement('tr');
+    data.columns.forEach(column => {
+        const th = document.createElement('th');
+        th.textContent = column;
+        headerRow.appendChild(th);
+    });
+    tableHead.innerHTML = '';
+    tableHead.appendChild(headerRow);
+
+    // 生成表格数据
+    tableBody.innerHTML = '';
+    data.data.forEach((row, index) => {
+        const tr = document.createElement('tr');
+        row.forEach(cell => {
+            const td = document.createElement('td');
+            td.textContent = typeof cell === 'number' ? cell.toFixed(3) : cell;
+            tr.appendChild(td);
+        });
+        tableBody.appendChild(tr);
+    });
+
+    console.log(`✅ 数据表格显示完成: ${data.data.length}行 × ${data.columns.length}列`);
+}
+
+function updateAxisOptions(columns) {
+    const xAxisSelect = document.getElementById('xAxisSelect');
+    const yAxisSelect = document.getElementById('yAxisSelect');
+    
+    // 清空现有选项
+    xAxisSelect.innerHTML = '';
+    yAxisSelect.innerHTML = '';
+    
+    // 添加新选项
+    columns.forEach(column => {
+        const xOption = document.createElement('option');
+        xOption.value = column;
+        xOption.textContent = column;
+        xAxisSelect.appendChild(xOption);
+        
+        const yOption = document.createElement('option');
+        yOption.value = column;
+        yOption.textContent = column;
+        yAxisSelect.appendChild(yOption);
+    });
+}
+
+function updateChart() {
+    if (!currentData) return;
+    
+    const xAxis = document.getElementById('xAxisSelect').value;
+    const yAxis = document.getElementById('yAxisSelect').value;
+    
+    if (!xAxis || !yAxis) {
+        showStatus('请选择横纵坐标', 'warning');
+        return;
+    }
+    
+    const xIndex = currentData.columns.indexOf(xAxis);
+    const yIndex = currentData.columns.indexOf(yAxis);
+    
+    if (xIndex === -1 || yIndex === -1) {
+        showStatus('坐标轴选择错误', 'error');
+        return;
+    }
+    
+    // 准备图表数据
+    const chartData = currentData.data.map(row => ({
+        x: row[xIndex],
+        y: row[yIndex]
+    }));
+    
+    // 销毁现有图表
+    if (currentChart) {
+        currentChart.destroy();
+    }
+    
+    // 创建新图表
+    const ctx = document.getElementById('resultsChart').getContext('2d');
+    currentChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            datasets: [{
+                label: `${yAxis} vs ${xAxis}`,
+                data: chartData,
+                borderColor: '#6c7ae0',
+                backgroundColor: 'rgba(108, 122, 224, 0.1)',
+                borderWidth: 2,
+                pointRadius: 3,
+                pointHoverRadius: 5,
+                fill: false
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: {
+                    type: 'linear',
+                    title: {
+                        display: true,
+                        text: xAxis
+                    }
+                },
+                y: {
+                    title: {
+                        display: true,
+                        text: yAxis
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top'
+                },
+                tooltip: {
+                    mode: 'nearest',
+                    intersect: false
+                }
+            },
+            interaction: {
+                mode: 'nearest',
+                axis: 'x',
+                intersect: false
+            }
+        }
+    });
+    
+    showStatus('图表已更新', 'success');
+}
+
+function downloadResults() {
+    if (!currentData) {
+        showStatus('没有可下载的数据', 'warning');
+        return;
+    }
+    
+    // 准备Excel数据
+    const tableData = {
+        filename: currentData.filename.replace('.txt', '.xlsx'),
+        columns: currentData.columns,
+        data: currentData.data
+    };
+    
+    // 发送到后端生成Excel文件
+    fetch('/results/export_excel', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(tableData)
+    })
+    .then(response => {
+        if (response.ok) {
+            return response.blob();
+        }
+        throw new Error('导出失败');
+    })
+    .then(blob => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        a.download = tableData.filename;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+        
+        showStatus('Excel文件下载已开始', 'success');
+    })
+    .catch(error => {
+        showStatus('下载失败：' + error.message, 'error');
+    });
+}
+
+function resetResults() {
+    // 重置结果列表
+    resultsList = [];
+    currentData = null;
+
+    // 销毁图表
+    if (currentChart) {
+        currentChart.destroy();
+        currentChart = null;
+    }
+
+    // 重置界面
+    const emptyState = document.getElementById('emptyState');
+    const dataDisplayArea = document.getElementById('dataDisplayArea');
+    const fileInfo = document.getElementById('fileInfo');
+
+    emptyState.style.display = 'flex';
+    dataDisplayArea.style.display = 'none';
+    fileInfo.style.display = 'none';
+
+    // 重置坐标轴选项
+    document.getElementById('xAxisSelect').innerHTML = '<option value="">请先选择文件</option>';
+    document.getElementById('yAxisSelect').innerHTML = '<option value="">请先选择文件</option>';
+
+    // 禁用按钮
+    document.getElementById('downloadBtn').disabled = true;
+    document.getElementById('updateChartBtn').disabled = true;
+
+    // 重置图表画布
+    const ctx = document.getElementById('resultsChart').getContext('2d');
+    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    ctx.font = '16px Arial';
+    ctx.fillStyle = '#999';
+    ctx.textAlign = 'center';
+    ctx.fillText('请选择结果文件以显示图表', ctx.canvas.width / 2, ctx.canvas.height / 2);
+
+    showStatus('结果列表已重置', 'success');
+}
+
+function showStatus(message, type) {
+    const statusInfo = document.getElementById('statusInfo');
+    statusInfo.textContent = message;
+    statusInfo.className = `status-info ${type}`;
+    statusInfo.style.display = 'block';
+
+    setTimeout(() => {
+        statusInfo.style.display = 'none';
+    }, 3000);
+}
+
+// 页面加载完成后初始化
+document.addEventListener('DOMContentLoaded', function() {
+    // 初始化图表画布
+    const ctx = document.getElementById('resultsChart').getContext('2d');
+    ctx.font = '16px Arial';
+    ctx.fillStyle = '#999';
+    ctx.textAlign = 'center';
+    ctx.fillText('请选择结果文件以显示图表', ctx.canvas.width / 2, ctx.canvas.height / 2);
+});
+</script>
+{% endblock %}

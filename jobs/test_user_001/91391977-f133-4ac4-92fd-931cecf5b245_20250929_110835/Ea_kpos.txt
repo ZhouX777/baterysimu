@@ -1,0 +1,2 @@
+# Positive Electrode Reaction Activation Energy
+Ea	35000	J/mol	Activation energy

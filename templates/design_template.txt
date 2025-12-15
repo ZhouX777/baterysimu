@@ -1,0 +1,18 @@
+# 设计参数模板 - 新格式
+# 名称	表达式	描述
+L_nec	6[um]	负极集流体厚度
+L_neg	146[um]	负极材料厚度
+L_sep	12[um]	隔膜厚度
+L_pos	162[um]	正极材料厚度
+L_pec	14[um]	正极集流体厚度
+W_cell	200[mm]	电芯宽度(正极极片宽度)
+H_cell	100[mm]	电芯高度(正极极片高度)
+n_layer	24	正极集流体层数
+Q_cell	53.865[Ah]	电芯标称容量
+PD_pos	2.5[g/cm^3]	正极材料压实密度
+PD_neg	1.304[g/cm^3]	负极材料压实密度
+Pos_loading	0.97	正极材料活性物质比例
+Neg_loading	0.97	负极材料活性物质比例
+Q_pos_perg_Cycle	170[mAh/g]	正极循环克容量
+Q_neg_perg_Cycle	372[mAh/g]	负极循环克容量
+epsl_sep	0.38	隔膜孔隙率

@@ -1,0 +1,29 @@
+# Design Parameters
+# Parameter_Name	Value	Unit	Source
+Cell Width	0.15	m	user_input
+Cell Height	0.12	m	user_input
+Cell Thickness	0.005	m	template
+Cell Nominal Capacity	10	Ah	template
+Negative Electrode Collector Thickness	10e-6	m	template
+Positive Electrode Collector Thickness	15e-6	m	template
+Negative Electrode Coating Thickness	50e-6	m	template
+Positive Electrode Coating Thickness	60e-6	m	template
+Separator Thickness	25e-6	m	template
+Negative Electrode Porosity	0.3	-	template
+Positive Electrode Porosity	0.35	-	template
+Separator Porosity	0.4	-	template
+Electrolyte Conductivity	1.0	S/m	template
+Initial Temperature	25	°C	template
+Ambient Temperature	25	°C	template
+Heat Transfer Coefficient	10	W/(m²·K)	template
+
+# Calculation Conditions
+Initial SOC	60	-	user_input
+Initial Temperature	30	-	user_input
+Upper Voltage Limit	4.1	-	user_input
+Lower Voltage Limit	3.0	-	user_input
+Current Rate	1C	-	template
+Simulation Time	3600	-	template
+Time Step	1	-	template
+Convergence Tolerance	1e-6	-	template
+Max Iterations	100	-	template

@@ -1,0 +1,8 @@
+# Electrolyte Conductivity
+Temperature[K]	Conductivity[S/m]
+273	0.8
+283	0.9
+293	1.0
+303	1.1
+313	1.2
+323	1.3

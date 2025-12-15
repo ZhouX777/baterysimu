@@ -1,0 +1,2 @@
+# Negative Electrode Diffusion Activation Energy
+Ea_ds	18000	J/mol	Diffusion activation energy

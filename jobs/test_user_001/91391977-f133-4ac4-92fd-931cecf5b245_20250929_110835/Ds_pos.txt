@@ -1,0 +1,3 @@
+# Positive Electrode Diffusion Coefficient
+Ds	1e-14	m²/s	Solid diffusion coefficient
+Temperature_dependence	Arrhenius	-	Temperature dependence

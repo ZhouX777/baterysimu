@@ -1,0 +1,8 @@
+# Calculation Profile
+Time[s]	Current[A]
+0	50
+10	50
+20	0
+30	-50
+40	-50
+50	0

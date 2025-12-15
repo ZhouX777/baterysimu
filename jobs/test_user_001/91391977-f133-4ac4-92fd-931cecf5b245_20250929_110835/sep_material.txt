@@ -1,0 +1,4 @@
+# Separator Material
+Material_ID	sep_001
+Material_Name	PE_Standard
+Category	separator

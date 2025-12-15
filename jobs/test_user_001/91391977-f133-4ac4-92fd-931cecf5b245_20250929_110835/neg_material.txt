@@ -1,0 +1,4 @@
+# Negative Electrode Material
+Material_ID	neg_002
+Material_Name	Graphite_HighCapacity
+Category	anode

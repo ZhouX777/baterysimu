@@ -1,0 +1,10 @@
+名称	表达式	描述
+RD_pos	4.8[g/cm^3]	正极材料真实密度
+M_pos	96.5[g/mol]	正极材料摩尔质量
+Q_pos_perg	280[mAh/g]	正极材料理论克容量
+rp_pos	8e-7[m]	正极材料颗粒粒径
+sigmal_pos	100[S/m]	正极材料电导率
+Cp_pos	750[J/(kg*K)]	正极材料恒压热容
+rho_pos	PD_pos	正极材料密度(用于热模型)
+K_pos	1.2[W/(m*K)]	正极材料导热系数
+csmax_pos	RD_pos*Q_pos_perg/F_const*Pos_loading*pos_eff	正极材料理论最大浓度
